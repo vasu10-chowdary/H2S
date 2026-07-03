@@ -1,0 +1,1500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CommunityOS — The AI Operating System for Resilient Communities</title>
+  <meta name="description" content="CommunityOS powers communities with Google Gemini and Vertex AI to detect issues, coordinate resources, predict risks, and assist authorities in real time." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&family=Google+Sans+Display:wght@400;500;600;700&family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=2" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+</head>
+<body>
+
+<!-- ═══════════════════════ SIDEBAR ═══════════════════════ -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-header">
+    <div class="brand">
+      <div class="brand-icon">
+        <span class="material-icons-round">hub</span>
+      </div>
+      <div class="brand-text">
+        <span class="brand-name">CommunityOS</span>
+        <span class="brand-tagline">Powered by Gemini</span>
+      </div>
+    </div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <div class="nav-section-label">Platform</div>
+    <a href="#" class="nav-item active" data-screen="dashboard" id="nav-dashboard">
+      <span class="material-icons-round">dashboard</span>
+      <span>Dashboard</span>
+    </a>
+    <a href="#" class="nav-item" data-screen="report" id="nav-report">
+      <span class="material-icons-round">add_alert</span>
+      <span>Report Incident</span>
+    </a>
+    <a href="#" class="nav-item" data-screen="analysis" id="nav-analysis">
+      <span class="material-icons-round">psychology</span>
+      <span>AI Analysis</span>
+    </a>
+    <a href="#" class="nav-item" data-screen="map" id="nav-map">
+      <span class="material-icons-round">map</span>
+      <span>Coordination Map</span>
+    </a>
+
+    <div class="nav-section-label">Insights</div>
+    <a href="#" class="nav-item" data-screen="analytics" id="nav-analytics">
+      <span class="material-icons-round">bar_chart</span>
+      <span>Analytics</span>
+    </a>
+    <a href="#" class="nav-item" data-screen="agents" id="nav-agents">
+      <span class="material-icons-round">smart_toy</span>
+      <span>AI Agent Center</span>
+    </a>
+
+    <div class="nav-section-label">System</div>
+    <a href="#" class="nav-item" data-screen="settings">
+      <span class="material-icons-round">settings</span>
+      <span>Settings</span>
+    </a>
+    <a href="#" class="nav-item">
+      <span class="material-icons-round">help_outline</span>
+      <span>Help & Support</span>
+    </a>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="powered-by">
+      <span class="material-icons-round" style="font-size:16px;color:#1a73e8">auto_awesome</span>
+      <span>Gemini · Vertex AI · Cloud</span>
+    </div>
+  </div>
+</aside>
+
+<!-- ═══════════════════════ TOPBAR ═══════════════════════ -->
+<header class="topbar" id="topbar">
+  <div class="topbar-left">
+    <button class="icon-btn" id="sidebar-toggle" aria-label="Toggle sidebar">
+      <span class="material-icons-round">menu</span>
+    </button>
+    <div class="breadcrumb">
+      <span id="breadcrumb-text">Dashboard</span>
+    </div>
+  </div>
+  <div class="topbar-center">
+    <div class="search-bar">
+      <span class="material-icons-round">search</span>
+      <input type="text" placeholder="Search incidents, locations, resources…" id="global-search" />
+      <kbd>⌘K</kbd>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <button class="icon-btn badge-btn" aria-label="Alerts" id="btn-notifications">
+      <span class="material-icons-round">notifications</span>
+      <span class="badge" id="notification-badge">3</span>
+    </button>
+    <button class="icon-btn" aria-label="Help">
+      <span class="material-icons-round">help_outline</span>
+    </button>
+    <div class="user-chip">
+      <div class="user-avatar">A</div>
+      <div class="user-info">
+        <span class="user-name">Admin</span>
+        <span class="user-role">City Manager</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ═══════════════════════ MAIN CONTENT ═══════════════════════ -->
+<main class="main-content" id="main-content">
+
+  <!-- ══════════ SCREEN 1: DASHBOARD ══════════ -->
+  <section class="screen active" id="screen-dashboard">
+    <div class="screen-header">
+      <div>
+        <h1 class="screen-title">Community Dashboard</h1>
+        <p class="screen-subtitle">Real-time overview — Bengaluru Metro Region · Updated 2 mins ago</p>
+      </div>
+      <div class="screen-actions">
+        <button class="btn-outlined" id="refresh-btn">
+          <span class="material-icons-round">refresh</span> Refresh
+        </button>
+        <button class="btn-primary">
+          <span class="material-icons-round">add_alert</span> New Report
+        </button>
+      </div>
+    </div>
+
+    <!-- KPI Row -->
+    <div class="kpi-grid">
+      <div class="kpi-card" id="kpi-health">
+        <div class="kpi-icon" style="background:#e8f0fe;color:#1a73e8">
+          <span class="material-icons-round">favorite</span>
+        </div>
+        <div class="kpi-body">
+          <div class="kpi-label">Community Health Score</div>
+          <div class="kpi-value">84<span class="kpi-unit">/100</span></div>
+          <div class="kpi-trend up"><span class="material-icons-round">trending_up</span>+3 from last week</div>
+        </div>
+        <div class="kpi-ring">
+          <svg viewBox="0 0 36 36" class="circular-chart">
+            <path class="circle-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
+            <path class="circle" stroke-dasharray="84, 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
+          </svg>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon" style="background:#fce8e6;color:#d93025">
+          <span class="material-icons-round">warning</span>
+        </div>
+        <div class="kpi-body">
+          <div class="kpi-label">Active Incidents</div>
+          <div class="kpi-value">12</div>
+          <div class="kpi-trend down"><span class="material-icons-round">trending_down</span>-4 from yesterday</div>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon" style="background:#e6f4ea;color:#137333">
+          <span class="material-icons-round">groups</span>
+        </div>
+        <div class="kpi-body">
+          <div class="kpi-label">Resources Deployed</div>
+          <div class="kpi-value">47</div>
+          <div class="kpi-trend up"><span class="material-icons-round">trending_up</span>+12 this hour</div>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon" style="background:#fff3e0;color:#e37400">
+          <span class="material-icons-round">bolt</span>
+        </div>
+        <div class="kpi-body">
+          <div class="kpi-label">AI Actions Today</div>
+          <div class="kpi-value">238</div>
+          <div class="kpi-trend up"><span class="material-icons-round">trending_up</span>+18% efficiency</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Grid -->
+    <div class="dashboard-grid">
+
+      <!-- Live Incident Feed -->
+      <div class="card span-2" id="card-incidents">
+        <div class="card-header">
+          <div class="card-title-group">
+            <span class="card-title">Live Incident Feed</span>
+            <span class="chip chip-red pulse-dot">Live</span>
+          </div>
+          <button class="btn-text">View All</button>
+        </div>
+        <div class="incident-list" id="incident-list">
+          <div class="incident-item" data-severity="critical">
+            <div class="incident-severity-bar critical"></div>
+            <div class="incident-icon critical"><span class="material-icons-round">flood</span></div>
+            <div class="incident-details">
+              <div class="incident-title">Stormwater Flooding Detected</div>
+              <div class="incident-meta">
+                <span class="material-icons-round">location_on</span>Koramangala 4th Block
+                <span class="material-icons-round">schedule</span>3 mins ago
+              </div>
+            </div>
+            <div class="incident-badges">
+              <span class="chip chip-red">Critical</span>
+              <span class="chip chip-blue">AI Verified</span>
+            </div>
+            <button class="btn-text-sm">Respond</button>
+          </div>
+          <div class="incident-item" data-severity="high">
+            <div class="incident-severity-bar high"></div>
+            <div class="incident-icon high"><span class="material-icons-round">electrical_services</span></div>
+            <div class="incident-details">
+              <div class="incident-title">Power Outage – Grid Section 4B</div>
+              <div class="incident-meta">
+                <span class="material-icons-round">location_on</span>Whitefield Industrial Zone
+                <span class="material-icons-round">schedule</span>18 mins ago
+              </div>
+            </div>
+            <div class="incident-badges">
+              <span class="chip chip-orange">High</span>
+              <span class="chip chip-blue">AI Verified</span>
+            </div>
+            <button class="btn-text-sm">Respond</button>
+          </div>
+          <div class="incident-item" data-severity="medium">
+            <div class="incident-severity-bar medium"></div>
+            <div class="incident-icon medium"><span class="material-icons-round">pothole</span></div>
+            <div class="incident-details">
+              <div class="incident-title">Road Damage Reported – Deep Pothole</div>
+              <div class="incident-meta">
+                <span class="material-icons-round">location_on</span>MG Road, Near Brigade Junction
+                <span class="material-icons-round">schedule</span>42 mins ago
+              </div>
+            </div>
+            <div class="incident-badges">
+              <span class="chip chip-yellow">Medium</span>
+            </div>
+            <button class="btn-text-sm">Respond</button>
+          </div>
+          <div class="incident-item" data-severity="medium">
+            <div class="incident-severity-bar medium"></div>
+            <div class="incident-icon medium"><span class="material-icons-round">delete</span></div>
+            <div class="incident-details">
+              <div class="incident-title">Waste Overflow – Collection Missed</div>
+              <div class="incident-meta">
+                <span class="material-icons-round">location_on</span>Indiranagar 100ft Road
+                <span class="material-icons-round">schedule</span>1 hr ago
+              </div>
+            </div>
+            <div class="incident-badges">
+              <span class="chip chip-yellow">Medium</span>
+            </div>
+            <button class="btn-text-sm">Respond</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- AI Insights Panel -->
+      <div class="card" id="card-ai-insights">
+        <div class="card-header">
+          <div class="card-title-group">
+            <span class="material-icons-round" style="color:#1a73e8;font-size:20px">auto_awesome</span>
+            <span class="card-title">Gemini Insights</span>
+          </div>
+          <span class="chip chip-blue">AI Generated</span>
+        </div>
+        <div class="insight-list">
+          <div class="insight-item">
+            <div class="insight-icon risk"><span class="material-icons-round">flood</span></div>
+            <div class="insight-body">
+              <div class="insight-title">Flood Risk Elevated – North Zone</div>
+              <div class="insight-desc">72% chance of localized flooding in Yelahanka based on rainfall patterns and drainage data.</div>
+              <div class="insight-confidence">
+                <div class="conf-bar"><div class="conf-fill" style="width:72%"></div></div>
+                <span>72% confidence</span>
+              </div>
+            </div>
+          </div>
+          <div class="insight-item">
+            <div class="insight-icon opportunity"><span class="material-icons-round">volunteer_activism</span></div>
+            <div class="insight-body">
+              <div class="insight-title">Volunteer Surplus – Reassign Recommended</div>
+              <div class="insight-desc">8 volunteers in HSR Layout are currently idle. Redirect to Koramangala incident.</div>
+              <div class="insight-confidence">
+                <div class="conf-bar"><div class="conf-fill" style="width:91%"></div></div>
+                <span>91% confidence</span>
+              </div>
+            </div>
+          </div>
+          <div class="insight-item">
+            <div class="insight-icon info"><span class="material-icons-round">trending_up</span></div>
+            <div class="insight-body">
+              <div class="insight-title">Weekly Resolution Rate +23%</div>
+              <div class="insight-desc">AI routing improvements have reduced average response time by 18 minutes this week.</div>
+              <div class="insight-confidence">
+                <div class="conf-bar"><div class="conf-fill" style="width:85%"></div></div>
+                <span>85% accuracy</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mini Map -->
+      <div class="card span-2 map-card" id="card-mini-map">
+        <div class="card-header">
+          <div class="card-title-group">
+            <span class="card-title">Live Community Map</span>
+            <span class="chip chip-green pulse-dot">Live</span>
+          </div>
+          <button class="btn-text" onclick="switchScreen('map')">Full Map</button>
+        </div>
+        <div class="map-container" id="dashboard-map"></div>
+        <div class="map-legend">
+          <div class="legend-item"><span class="legend-dot red"></span>Critical Incident</div>
+          <div class="legend-item"><span class="legend-dot orange"></span>High Priority</div>
+          <div class="legend-item"><span class="legend-dot blue"></span>Resources</div>
+          <div class="legend-item"><span class="legend-dot green"></span>Resolved</div>
+        </div>
+      </div>
+
+      <!-- Weather Alerts -->
+      <div class="card" id="card-weather">
+        <div class="card-header">
+          <span class="card-title">Weather Alerts</span>
+          <span class="chip chip-orange">2 Active</span>
+        </div>
+        <div class="weather-grid">
+          <div class="weather-stat">
+            <span class="material-icons-round weather-icon rain">water_drop</span>
+            <div class="weather-value">87%</div>
+            <div class="weather-label">Rain Probability</div>
+          </div>
+          <div class="weather-stat">
+            <span class="material-icons-round weather-icon wind">air</span>
+            <div class="weather-value">34km/h</div>
+            <div class="weather-label">Wind Speed</div>
+          </div>
+          <div class="weather-stat">
+            <span class="material-icons-round weather-icon temp">thermostat</span>
+            <div class="weather-value">29°C</div>
+            <div class="weather-label">Temperature</div>
+          </div>
+          <div class="weather-stat">
+            <span class="material-icons-round weather-icon humidity">opacity</span>
+            <div class="weather-value">91%</div>
+            <div class="weather-label">Humidity</div>
+          </div>
+        </div>
+        <div class="alert-banner alert-warning">
+          <span class="material-icons-round">warning</span>
+          Heavy rainfall warning in effect until 21:00 IST
+        </div>
+        <div class="alert-banner alert-info">
+          <span class="material-icons-round">info</span>
+          Flash flood watch for low-lying areas
+        </div>
+      </div>
+
+      <!-- Resource Availability -->
+      <div class="card" id="card-resources">
+        <div class="card-header">
+          <span class="card-title">Resource Availability</span>
+          <button class="btn-text">Manage</button>
+        </div>
+        <div class="resource-list">
+          <div class="resource-row">
+            <div class="resource-icon" style="background:#e8f0fe;color:#1a73e8"><span class="material-icons-round">local_hospital</span></div>
+            <div class="resource-info">
+              <div class="resource-name">Medical Teams</div>
+              <div class="resource-count">8 available · 4 deployed</div>
+            </div>
+            <div class="resource-bar-wrap">
+              <div class="resource-bar"><div class="resource-fill" style="width:67%;background:#1a73e8"></div></div>
+            </div>
+          </div>
+          <div class="resource-row">
+            <div class="resource-icon" style="background:#e6f4ea;color:#137333"><span class="material-icons-round">groups</span></div>
+            <div class="resource-info">
+              <div class="resource-name">Volunteers</div>
+              <div class="resource-count">23 available · 12 deployed</div>
+            </div>
+            <div class="resource-bar-wrap">
+              <div class="resource-bar"><div class="resource-fill" style="width:48%;background:#137333"></div></div>
+            </div>
+          </div>
+          <div class="resource-row">
+            <div class="resource-icon" style="background:#fff3e0;color:#e37400"><span class="material-icons-round">fire_truck</span></div>
+            <div class="resource-info">
+              <div class="resource-name">Emergency Vehicles</div>
+              <div class="resource-count">5 available · 3 deployed</div>
+            </div>
+            <div class="resource-bar-wrap">
+              <div class="resource-bar"><div class="resource-fill" style="width:62%;background:#e37400"></div></div>
+            </div>
+          </div>
+          <div class="resource-row">
+            <div class="resource-icon" style="background:#fce8e6;color:#d93025"><span class="material-icons-round">construction</span></div>
+            <div class="resource-info">
+              <div class="resource-name">Maintenance Crews</div>
+              <div class="resource-count">3 available · 7 deployed</div>
+            </div>
+            <div class="resource-bar-wrap">
+              <div class="resource-bar"><div class="resource-fill" style="width:70%;background:#d93025"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent AI Decisions -->
+      <div class="card" id="card-ai-decisions">
+        <div class="card-header">
+          <div class="card-title-group">
+            <span class="material-icons-round" style="color:#1a73e8;font-size:20px">psychology</span>
+            <span class="card-title">Recent AI Decisions</span>
+          </div>
+        </div>
+        <div class="decision-list">
+          <div class="decision-item">
+            <div class="decision-time">14:32</div>
+            <div class="decision-dot blue"></div>
+            <div class="decision-text">
+              <strong>Auto-dispatched</strong> Maintenance Team 3 to MG Road pothole
+              <div class="decision-meta">Confidence: 94% · Planning Agent</div>
+            </div>
+          </div>
+          <div class="decision-item">
+            <div class="decision-time">14:18</div>
+            <div class="decision-dot green"></div>
+            <div class="decision-text">
+              <strong>Routed volunteers</strong> from HSR Layout to Koramangala flood site
+              <div class="decision-meta">Confidence: 88% · Resource Agent</div>
+            </div>
+          </div>
+          <div class="decision-item">
+            <div class="decision-time">13:55</div>
+            <div class="decision-dot orange"></div>
+            <div class="decision-text">
+              <strong>Issued community alert</strong> for Yelahanka flood risk via SMS & app
+              <div class="decision-meta">Confidence: 79% · Communication Agent</div>
+            </div>
+          </div>
+          <div class="decision-item">
+            <div class="decision-time">13:40</div>
+            <div class="decision-dot blue"></div>
+            <div class="decision-text">
+              <strong>Escalated</strong> Whitefield power outage to BESCOM authority portal
+              <div class="decision-meta">Confidence: 96% · Coordinator Agent</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Actions -->
+      <div class="card" id="card-quick-actions">
+        <div class="card-header">
+          <span class="card-title">Quick Actions</span>
+        </div>
+        <div class="quick-actions-grid">
+          <button class="quick-action-btn" onclick="switchScreen('report')">
+            <span class="material-icons-round">add_alert</span>
+            <span>Report Incident</span>
+          </button>
+          <button class="quick-action-btn" onclick="switchScreen('map')">
+            <span class="material-icons-round">map</span>
+            <span>Open Map</span>
+          </button>
+          <button class="quick-action-btn" onclick="switchScreen('agents')">
+            <span class="material-icons-round">smart_toy</span>
+            <span>AI Agents</span>
+          </button>
+          <button class="quick-action-btn" onclick="switchScreen('analytics')">
+            <span class="material-icons-round">bar_chart</span>
+            <span>Analytics</span>
+          </button>
+          <button class="quick-action-btn">
+            <span class="material-icons-round">campaign</span>
+            <span>Broadcast Alert</span>
+          </button>
+          <button class="quick-action-btn">
+            <span class="material-icons-round">person_add</span>
+            <span>Add Resource</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════ SCREEN 2: REPORT INCIDENT ══════════ -->
+  <section class="screen" id="screen-report">
+    <div class="screen-header">
+      <div>
+        <h1 class="screen-title">Report an Incident</h1>
+        <p class="screen-subtitle">Submit a new incident for AI-powered analysis and dispatch</p>
+      </div>
+    </div>
+
+    <div class="report-layout">
+      <!-- Left: Form -->
+      <div class="report-form-col">
+
+        <!-- Upload Image -->
+        <div class="card report-card" id="upload-card">
+          <div class="card-header">
+            <div class="card-title-group">
+              <span class="material-icons-round" style="color:#1a73e8">photo_camera</span>
+              <span class="card-title">Upload Photo or Video</span>
+            </div>
+            <span class="chip chip-blue">Optional</span>
+          </div>
+          <div class="upload-zone" id="upload-zone">
+            <input type="file" id="file-input" accept="image/*,video/*" style="display:none" />
+            <div class="upload-content" id="upload-content">
+              <span class="material-icons-round upload-icon">cloud_upload</span>
+              <div class="upload-title">Drop files here or <button class="upload-link" onclick="document.getElementById('file-input').click()">browse</button></div>
+              <div class="upload-sub">Supports JPG, PNG, MP4 up to 50MB · AI will auto-analyze</div>
+            </div>
+            <div class="upload-preview" id="upload-preview" style="display:none">
+              <img id="preview-img" src="" alt="Preview" />
+              <button class="upload-remove" onclick="clearUpload()">
+                <span class="material-icons-round">close</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Voice Report -->
+        <div class="card report-card">
+          <div class="card-header">
+            <div class="card-title-group">
+              <span class="material-icons-round" style="color:#1a73e8">mic</span>
+              <span class="card-title">Voice Report</span>
+            </div>
+            <span class="chip chip-blue">AI Transcription</span>
+          </div>
+          <div class="voice-area">
+            <button class="voice-btn" id="voice-btn" onclick="toggleVoice()">
+              <span class="material-icons-round" id="voice-icon">mic</span>
+            </button>
+            <div class="voice-info">
+              <div class="voice-status" id="voice-status">Tap to record your report</div>
+              <div class="voice-transcript" id="voice-transcript"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Text Description -->
+        <div class="card report-card">
+          <div class="card-header">
+            <div class="card-title-group">
+              <span class="material-icons-round" style="color:#1a73e8">description</span>
+              <span class="card-title">Incident Description</span>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Category</label>
+            <select class="form-select" id="incident-category">
+              <option value="">Select incident type…</option>
+              <option value="flood">Flooding / Water Damage</option>
+              <option value="power">Power Outage</option>
+              <option value="road">Road Damage</option>
+              <option value="fire">Fire Hazard</option>
+              <option value="waste">Waste Management</option>
+              <option value="crime">Public Safety</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Severity (Self-Assessed)</label>
+            <div class="severity-selector" id="severity-selector">
+              <button class="severity-opt low" onclick="selectSeverity(this,'low')">Low</button>
+              <button class="severity-opt medium" onclick="selectSeverity(this,'medium')">Medium</button>
+              <button class="severity-opt high" onclick="selectSeverity(this,'high')">High</button>
+              <button class="severity-opt critical active-sev" onclick="selectSeverity(this,'critical')">Critical</button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Description</label>
+            <textarea class="form-textarea" id="incident-desc" placeholder="Describe what you see — AI will extract key details automatically…" rows="4"></textarea>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Right: Location + Submit -->
+      <div class="report-side-col">
+
+        <!-- Location Detection -->
+        <div class="card report-card">
+          <div class="card-header">
+            <div class="card-title-group">
+              <span class="material-icons-round" style="color:#1a73e8">my_location</span>
+              <span class="card-title">Location</span>
+            </div>
+            <button class="btn-text" id="detect-loc-btn" onclick="detectLocation()">Auto-Detect</button>
+          </div>
+          <div class="location-display" id="location-display">
+            <span class="material-icons-round location-pin">location_on</span>
+            <div class="location-text">
+              <div class="location-address" id="location-address">Tap Auto-Detect or enter manually</div>
+              <div class="location-coords" id="location-coords">Coordinates not set</div>
+            </div>
+          </div>
+          <div class="form-group" style="margin-top:12px">
+            <input type="text" class="form-input" id="manual-location" placeholder="Or type address manually…" />
+          </div>
+          <div class="mini-location-map" id="mini-location-map"></div>
+        </div>
+
+        <!-- Contact -->
+        <div class="card report-card">
+          <div class="card-header">
+            <span class="card-title">Reporter Details</span>
+            <span class="chip chip-blue">Optional</span>
+          </div>
+          <div class="form-group">
+            <input type="text" class="form-input" placeholder="Your name (optional)" />
+          </div>
+          <div class="form-group">
+            <input type="tel" class="form-input" placeholder="Phone number (optional)" />
+          </div>
+        </div>
+
+        <!-- Analyze Button -->
+        <button class="btn-analyze" id="analyze-btn" onclick="goToAnalysis()">
+          <span class="material-icons-round">auto_awesome</span>
+          Analyze with Gemini AI
+          <span class="btn-sub">Instant classification & dispatch</span>
+        </button>
+
+        <!-- Info -->
+        <div class="info-note">
+          <span class="material-icons-round">info</span>
+          Gemini AI will classify the incident, assess risk, and suggest the appropriate department for dispatch within seconds.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════ SCREEN 3: AI ANALYSIS ══════════ -->
+  <section class="screen" id="screen-analysis">
+    <div class="screen-header">
+      <div>
+        <h1 class="screen-title">AI Analysis Report</h1>
+        <p class="screen-subtitle">Generated by Gemini 1.5 Pro · Vertex AI Vision · 2.3s analysis time</p>
+      </div>
+      <div class="screen-actions">
+        <button class="btn-outlined" onclick="switchScreen('report')">
+          <span class="material-icons-round">arrow_back</span> New Report
+        </button>
+        <button class="btn-primary dispatch-btn" id="dispatch-btn" onclick="showDispatchModal()">
+          <span class="material-icons-round">send</span> Dispatch Resources
+        </button>
+      </div>
+    </div>
+
+    <div class="analysis-layout">
+      <!-- Left -->
+      <div class="analysis-main">
+
+        <!-- Image + Detection -->
+        <div class="card analysis-image-card">
+          <div class="card-header">
+            <span class="card-title">Uploaded Evidence</span>
+            <span class="chip chip-green">Analyzed</span>
+          </div>
+          <div class="analysis-image-area">
+            <div class="analysis-image-wrap">
+              <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/50/Bangalore_flood.jpg/320px-Bangalore_flood.jpg"
+                   onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22320%22 height=%22200%22><rect fill=%22%23e8f0fe%22 width=%22320%22 height=%22200%22/><text x=%2250%25%22 y=%2250%25%22 text-anchor=%22middle%22 dy=%22.3em%22 fill=%22%231a73e8%22 font-size=%2232%22>🌊</text></svg>'"
+                   alt="Flooded road" class="analysis-img" id="analysis-img"/>
+              <div class="detection-overlay">
+                <div class="detection-box">
+                  <span class="detection-label">Flood Detected · 96%</span>
+                </div>
+              </div>
+            </div>
+            <div class="analysis-scores">
+              <div class="score-item">
+                <div class="score-label">Detected Issue</div>
+                <div class="score-value issue">Stormwater Flooding</div>
+              </div>
+              <div class="score-item">
+                <div class="score-label">Confidence Score</div>
+                <div class="score-value">
+                  <div class="score-bar-wrap">
+                    <div class="score-bar-fill confidence" style="width:96%"></div>
+                  </div>
+                  <span class="score-pct blue">96%</span>
+                </div>
+              </div>
+              <div class="score-item">
+                <div class="score-label">Severity Level</div>
+                <span class="severity-badge critical">🔴 Critical</span>
+              </div>
+              <div class="score-item">
+                <div class="score-label">Flood Risk Score</div>
+                <div class="score-value">
+                  <div class="score-bar-wrap">
+                    <div class="score-bar-fill flood" style="width:81%"></div>
+                  </div>
+                  <span class="score-pct red">81 / 100</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- AI Generated Summary -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title-group">
+              <span class="material-icons-round" style="color:#1a73e8;font-size:20px">auto_awesome</span>
+              <span class="card-title">Gemini AI Summary</span>
+            </div>
+            <span class="chip chip-blue">AI Generated</span>
+          </div>
+          <div class="ai-summary-box">
+            <p class="ai-summary-text" id="ai-summary-text">
+              The image depicts a severe stormwater flooding event on what appears to be a main road in Koramangala, Bengaluru. Water levels have risen to approximately 45–60 cm, posing immediate risk to vehicle traffic and pedestrians. Drainage infrastructure appears overwhelmed, indicating possible blockage or insufficient capacity for current rainfall intensity.
+            </p>
+            <p class="ai-summary-text" style="margin-top:12px">
+              <strong>Immediate risks identified:</strong> Vehicle entrapment, potential structural erosion, public health hazard from contaminated water, and obstruction of emergency vehicle access. The affected zone falls within 300m of two educational institutions, elevating child safety concerns.
+            </p>
+            <p class="ai-summary-text" style="margin-top:12px">
+              <strong>Recommended actions:</strong> (1) Deploy BBMP maintenance team for drain clearing, (2) Alert traffic police for road diversion, (3) Notify nearby schools for early dismissal consideration, (4) Position medical standby team at Koramangala junction.
+            </p>
+            <div class="summary-meta">
+              <span><span class="material-icons-round">schedule</span>Generated 14:34:22 IST</span>
+              <span><span class="material-icons-round">model_training</span>Gemini 1.5 Pro</span>
+              <span><span class="material-icons-round">speed</span>2.3s latency</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Right Panel -->
+      <div class="analysis-side">
+
+        <!-- Severity + Dept -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Routing & Dispatch</span>
+          </div>
+          <div class="dispatch-info">
+            <div class="dispatch-row">
+              <span class="material-icons-round">account_balance</span>
+              <div>
+                <div class="dispatch-label">Suggested Department</div>
+                <div class="dispatch-value">BBMP – Stormwater & Drainage</div>
+              </div>
+            </div>
+            <div class="dispatch-row">
+              <span class="material-icons-round">timer</span>
+              <div>
+                <div class="dispatch-label">Est. Response Time</div>
+                <div class="dispatch-value">14–18 minutes</div>
+              </div>
+            </div>
+            <div class="dispatch-row">
+              <span class="material-icons-round">groups</span>
+              <div>
+                <div class="dispatch-label">Resources Required</div>
+                <div class="dispatch-value">2 Maintenance Teams · 1 Medical Standby</div>
+              </div>
+            </div>
+          </div>
+          <button class="btn-primary full-width" onclick="showDispatchModal()">
+            <span class="material-icons-round">send</span> Dispatch Resources
+          </button>
+        </div>
+
+        <!-- Nearby Facilities -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Nearby Facilities</span>
+          </div>
+          <div class="facility-list">
+            <div class="facility-item">
+              <div class="facility-icon school"><span class="material-icons-round">school</span></div>
+              <div class="facility-info">
+                <div class="facility-name">Nearby Schools</div>
+                <div class="facility-detail">DPS Koramangala – 0.3km</div>
+                <div class="facility-detail">Ryan International – 0.7km</div>
+              </div>
+              <span class="chip chip-orange">Alert Sent</span>
+            </div>
+            <div class="facility-item">
+              <div class="facility-icon hospital"><span class="material-icons-round">local_hospital</span></div>
+              <div class="facility-info">
+                <div class="facility-name">Nearby Hospitals</div>
+                <div class="facility-detail">Manipal Hospital – 1.2km</div>
+                <div class="facility-detail">Cloudnine Hospital – 1.8km</div>
+              </div>
+              <span class="chip chip-green">On Standby</span>
+            </div>
+            <div class="facility-item">
+              <div class="facility-icon police"><span class="material-icons-round">local_police</span></div>
+              <div class="facility-info">
+                <div class="facility-name">Police Station</div>
+                <div class="facility-detail">Koramangala PS – 0.5km</div>
+              </div>
+              <span class="chip chip-blue">Notified</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Risk Indicators -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Risk Indicators</span>
+          </div>
+          <div class="risk-grid">
+            <div class="risk-item high-risk">
+              <span class="material-icons-round">flood</span>
+              <div class="risk-label">Flood Risk</div>
+              <div class="risk-val">81%</div>
+            </div>
+            <div class="risk-item medium-risk">
+              <span class="material-icons-round">directions_car</span>
+              <div class="risk-label">Traffic Impact</div>
+              <div class="risk-val">67%</div>
+            </div>
+            <div class="risk-item low-risk">
+              <span class="material-icons-round">health_and_safety</span>
+              <div class="risk-label">Health Risk</div>
+              <div class="risk-val">44%</div>
+            </div>
+            <div class="risk-item high-risk">
+              <span class="material-icons-round">school</span>
+              <div class="risk-label">School Proximity</div>
+              <div class="risk-val">0.3km</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════ SCREEN 4: COORDINATION MAP ══════════ -->
+  <section class="screen" id="screen-map">
+    <div class="screen-header">
+      <div>
+        <h1 class="screen-title">Community Coordination Map</h1>
+        <p class="screen-subtitle">Live resource tracking and AI-recommended routing</p>
+      </div>
+      <div class="screen-actions">
+        <button class="btn-outlined" id="btn-map-layers">
+          <span class="material-icons-round">layers</span> Layers
+        </button>
+        <button class="btn-primary" id="btn-map-recenter">
+          <span class="material-icons-round">my_location</span> Recenter
+        </button>
+      </div>
+    </div>
+
+    <div class="map-page-layout">
+      <!-- Map Filters -->
+      <div class="map-filter-bar">
+        <span class="filter-label">Show:</span>
+        <button class="filter-chip active" data-layer="incidents"><span class="material-icons-round">warning</span>Incidents</button>
+        <button class="filter-chip active" data-layer="schools"><span class="material-icons-round">school</span>Schools</button>
+        <button class="filter-chip active" data-layer="hospitals"><span class="material-icons-round">local_hospital</span>Hospitals</button>
+        <button class="filter-chip active" data-layer="volunteers"><span class="material-icons-round">groups</span>Volunteers</button>
+        <button class="filter-chip active" data-layer="maintenance"><span class="material-icons-round">construction</span>Maintenance</button>
+        <button class="filter-chip active" data-layer="routes"><span class="material-icons-round">alt_route</span>AI Routes</button>
+      </div>
+
+      <div class="map-content">
+        <!-- Full Map -->
+        <div class="full-map-container" id="full-map"></div>
+
+        <!-- Side Panel -->
+        <div class="map-side-panel">
+          <!-- AI Route Info -->
+          <div class="card map-panel-card">
+            <div class="card-header">
+              <div class="card-title-group">
+                <span class="material-icons-round" style="color:#1a73e8;font-size:18px">alt_route</span>
+                <span class="card-title">AI Recommended Route</span>
+              </div>
+              <span class="chip chip-blue">Optimized</span>
+            </div>
+            <div class="route-info">
+              <div class="route-from-to">
+                <div class="route-point start"><span class="material-icons-round">radio_button_checked</span>HSR Layout Depot</div>
+                <div class="route-line"></div>
+                <div class="route-point end"><span class="material-icons-round">location_on</span>Koramangala Flood Site</div>
+              </div>
+              <div class="route-stats">
+                <div class="route-stat">
+                  <div class="route-stat-val">14 min</div>
+                  <div class="route-stat-label">Est. Arrival</div>
+                </div>
+                <div class="route-stat">
+                  <div class="route-stat-val">4.2 km</div>
+                  <div class="route-stat-label">Distance</div>
+                </div>
+                <div class="route-stat">
+                  <div class="route-stat-val">96%</div>
+                  <div class="route-stat-label">Confidence</div>
+                </div>
+              </div>
+              <div class="route-note">
+                <span class="material-icons-round">info</span>
+                Avoiding Inner Ring Road – heavy flooding reported
+              </div>
+            </div>
+          </div>
+
+          <!-- Active Incidents Summary -->
+          <div class="card map-panel-card">
+            <div class="card-header">
+              <span class="card-title">Active Incidents</span>
+              <span class="chip chip-red">12</span>
+            </div>
+            <div class="map-incident-list">
+              <div class="map-incident-row critical">
+                <div class="map-incident-dot critical"></div>
+                <div class="map-incident-info">
+                  <div class="map-incident-name">Koramangala Flood</div>
+                  <div class="map-incident-status">Resources en route · 14 min</div>
+                </div>
+              </div>
+              <div class="map-incident-row high">
+                <div class="map-incident-dot high"></div>
+                <div class="map-incident-info">
+                  <div class="map-incident-name">Whitefield Power Outage</div>
+                  <div class="map-incident-status">BESCOM notified · Pending</div>
+                </div>
+              </div>
+              <div class="map-incident-row medium">
+                <div class="map-incident-dot medium"></div>
+                <div class="map-incident-info">
+                  <div class="map-incident-name">MG Road Pothole</div>
+                  <div class="map-incident-status">Team dispatched · 22 min</div>
+                </div>
+              </div>
+              <div class="map-incident-row medium">
+                <div class="map-incident-dot medium"></div>
+                <div class="map-incident-info">
+                  <div class="map-incident-name">Indiranagar Waste Overflow</div>
+                  <div class="map-incident-status">Scheduled · Tomorrow 08:00</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Resource Summary -->
+          <div class="card map-panel-card">
+            <div class="card-header">
+              <span class="card-title">Field Resources</span>
+              <button class="btn-text">Assign</button>
+            </div>
+            <div class="field-resource-list">
+              <div class="field-resource-item">
+                <span class="material-icons-round" style="color:#1a73e8">local_hospital</span>
+                <span>Medical Team A</span>
+                <span class="chip chip-green">Available</span>
+              </div>
+              <div class="field-resource-item">
+                <span class="material-icons-round" style="color:#137333">groups</span>
+                <span>Volunteer Squad 3</span>
+                <span class="chip chip-orange">En Route</span>
+              </div>
+              <div class="field-resource-item">
+                <span class="material-icons-round" style="color:#e37400">construction</span>
+                <span>Maint. Crew 2</span>
+                <span class="chip chip-red">On Site</span>
+              </div>
+              <div class="field-resource-item">
+                <span class="material-icons-round" style="color:#d93025">fire_truck</span>
+                <span>Fire Unit 7</span>
+                <span class="chip chip-blue">Standby</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════ SCREEN 5: ANALYTICS ══════════ -->
+  <section class="screen" id="screen-analytics">
+    <div class="screen-header">
+      <div>
+        <h1 class="screen-title">Analytics Dashboard</h1>
+        <p class="screen-subtitle">Community performance insights · Last 30 days</p>
+      </div>
+      <div class="screen-actions">
+        <select class="form-select" style="width:160px;font-size:14px">
+          <option>Last 30 days</option>
+          <option>Last 7 days</option>
+          <option>Last 90 days</option>
+          <option>Custom Range</option>
+        </select>
+        <button class="btn-primary" id="btn-export-analytics">
+          <span class="material-icons-round">download</span> Export
+        </button>
+      </div>
+    </div>
+
+    <!-- Analytics KPIs -->
+    <div class="analytics-kpi-grid">
+      <div class="analytics-kpi-card">
+        <div class="analytics-kpi-top">
+          <span class="analytics-kpi-label">Total Incidents</span>
+          <span class="material-icons-round" style="color:#1a73e8">warning</span>
+        </div>
+        <div class="analytics-kpi-val">347</div>
+        <div class="analytics-kpi-trend up">↑ 12% vs prev period</div>
+      </div>
+      <div class="analytics-kpi-card">
+        <div class="analytics-kpi-top">
+          <span class="analytics-kpi-label">Avg Response Time</span>
+          <span class="material-icons-round" style="color:#137333">timer</span>
+        </div>
+        <div class="analytics-kpi-val">18.4<span style="font-size:18px">min</span></div>
+        <div class="analytics-kpi-trend up">↓ 23% faster</div>
+      </div>
+      <div class="analytics-kpi-card">
+        <div class="analytics-kpi-top">
+          <span class="analytics-kpi-label">Resolution Rate</span>
+          <span class="material-icons-round" style="color:#137333">check_circle</span>
+        </div>
+        <div class="analytics-kpi-val">91.3<span style="font-size:18px">%</span></div>
+        <div class="analytics-kpi-trend up">↑ 8.2 pts</div>
+      </div>
+      <div class="analytics-kpi-card">
+        <div class="analytics-kpi-top">
+          <span class="analytics-kpi-label">AI Accuracy</span>
+          <span class="material-icons-round" style="color:#1a73e8">psychology</span>
+        </div>
+        <div class="analytics-kpi-val">94.7<span style="font-size:18px">%</span></div>
+        <div class="analytics-kpi-trend up">↑ 2.1 pts</div>
+      </div>
+      <div class="analytics-kpi-card">
+        <div class="analytics-kpi-top">
+          <span class="analytics-kpi-label">Citizens Helped</span>
+          <span class="material-icons-round" style="color:#e37400">people</span>
+        </div>
+        <div class="analytics-kpi-val">12.4K</div>
+        <div class="analytics-kpi-trend up">↑ 34% impact</div>
+      </div>
+    </div>
+
+    <!-- Charts Grid -->
+    <div class="analytics-grid">
+      <!-- Incident Trends -->
+      <div class="card chart-card span-2">
+        <div class="card-header">
+          <span class="card-title">Incident Trends</span>
+          <div class="chart-legend">
+            <span class="legend-item-chart"><span style="background:#1a73e8"></span>Reported</span>
+            <span class="legend-item-chart"><span style="background:#137333"></span>Resolved</span>
+            <span class="legend-item-chart"><span style="background:#e37400"></span>Pending</span>
+          </div>
+        </div>
+        <div class="chart-wrap"><canvas id="incident-trend-chart"></canvas></div>
+      </div>
+
+      <!-- Community Health Index -->
+      <div class="card chart-card">
+        <div class="card-header">
+          <span class="card-title">Community Health Index</span>
+        </div>
+        <div class="chart-wrap"><canvas id="health-radar-chart"></canvas></div>
+      </div>
+
+      <!-- Resource Utilization -->
+      <div class="card chart-card">
+        <div class="card-header">
+          <span class="card-title">Resource Utilization</span>
+        </div>
+        <div class="chart-wrap"><canvas id="resource-doughnut-chart"></canvas></div>
+      </div>
+
+      <!-- Department Performance -->
+      <div class="card chart-card span-2">
+        <div class="card-header">
+          <span class="card-title">Department Performance</span>
+          <span class="chip chip-blue">AI Scored</span>
+        </div>
+        <div class="chart-wrap"><canvas id="dept-performance-chart"></canvas></div>
+      </div>
+
+      <!-- AI Predictions -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title-group">
+            <span class="material-icons-round" style="color:#1a73e8;font-size:20px">auto_awesome</span>
+            <span class="card-title">AI Predictions – Next 7 Days</span>
+          </div>
+        </div>
+        <div class="prediction-list">
+          <div class="prediction-item">
+            <div class="prediction-icon flood"><span class="material-icons-round">flood</span></div>
+            <div class="prediction-body">
+              <div class="prediction-title">Flood Events Likely</div>
+              <div class="prediction-desc">3–5 events expected in North Bengaluru</div>
+              <div class="pred-conf">
+                <div class="pred-bar"><div class="pred-fill" style="width:78%"></div></div>
+                <span>78%</span>
+              </div>
+            </div>
+          </div>
+          <div class="prediction-item">
+            <div class="prediction-icon power"><span class="material-icons-round">bolt</span></div>
+            <div class="prediction-body">
+              <div class="prediction-title">Power Disruptions</div>
+              <div class="prediction-desc">Grid overload likely during peak hours</div>
+              <div class="pred-conf">
+                <div class="pred-bar"><div class="pred-fill" style="width:62%"></div></div>
+                <span>62%</span>
+              </div>
+            </div>
+          </div>
+          <div class="prediction-item">
+            <div class="prediction-icon traffic"><span class="material-icons-round">traffic</span></div>
+            <div class="prediction-body">
+              <div class="prediction-title">Traffic Congestion</div>
+              <div class="prediction-desc">Heavy congestion predicted weekday mornings</div>
+              <div class="pred-conf">
+                <div class="pred-bar"><div class="pred-fill" style="width:89%"></div></div>
+                <span>89%</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Weekly Insights -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title-group">
+            <span class="material-icons-round" style="color:#1a73e8;font-size:20px">lightbulb</span>
+            <span class="card-title">Weekly AI Insights</span>
+          </div>
+        </div>
+        <div class="weekly-insights">
+          <div class="weekly-insight-item positive">
+            <span class="material-icons-round">check_circle</span>
+            <div>Response times improved by 23% due to optimized routing</div>
+          </div>
+          <div class="weekly-insight-item positive">
+            <span class="material-icons-round">check_circle</span>
+            <div>Volunteer deployment efficiency up 31% after AI scheduling</div>
+          </div>
+          <div class="weekly-insight-item warning">
+            <span class="material-icons-round">warning</span>
+            <div>Medical team coverage gap detected in East Bengaluru</div>
+          </div>
+          <div class="weekly-insight-item warning">
+            <span class="material-icons-round">warning</span>
+            <div>Road damage reports up 18% — monsoon season impact</div>
+          </div>
+          <div class="weekly-insight-item info">
+            <span class="material-icons-round">info</span>
+            <div>Waste management SLA compliance: 94.2% this week</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ══════════ SCREEN 6: AI AGENT CENTER ══════════ -->
+  <section class="screen" id="screen-agents">
+    <div class="screen-header">
+      <div>
+        <h1 class="screen-title">AI Agent Center</h1>
+        <p class="screen-subtitle">6 specialized Gemini agents collaborating in real time</p>
+      </div>
+      <div class="screen-actions">
+        <div class="system-status-chip">
+          <span class="status-dot green"></span>
+          All Systems Operational
+        </div>
+        <button class="btn-primary" id="btn-run-simulation">
+          <span class="material-icons-round">play_arrow</span> Run Simulation
+        </button>
+      </div>
+    </div>
+
+    <!-- Orchestration Banner -->
+    <div class="orchestration-banner">
+      <div class="orch-left">
+        <span class="material-icons-round orch-icon">hub</span>
+        <div>
+          <div class="orch-title">Multi-Agent Orchestration Active</div>
+          <div class="orch-sub">Coordinator Agent managing 5 specialized agents · 238 decisions made today</div>
+        </div>
+      </div>
+      <div class="orch-stats">
+        <div class="orch-stat"><div class="orch-stat-val">238</div><div class="orch-stat-label">Decisions</div></div>
+        <div class="orch-stat"><div class="orch-stat-val">6</div><div class="orch-stat-label">Agents</div></div>
+        <div class="orch-stat"><div class="orch-stat-val">94.7%</div><div class="orch-stat-label">Accuracy</div></div>
+        <div class="orch-stat"><div class="orch-stat-val">1.8s</div><div class="orch-stat-label">Avg Latency</div></div>
+      </div>
+    </div>
+
+    <!-- Agent Cards Grid -->
+    <div class="agents-grid">
+
+      <!-- Coordinator Agent (Featured) -->
+      <div class="agent-card featured" id="agent-coordinator">
+        <div class="agent-card-header">
+          <div class="agent-icon coordinator">
+            <span class="material-icons-round">hub</span>
+          </div>
+          <div class="agent-meta">
+            <div class="agent-name">Coordinator Agent</div>
+            <div class="agent-model">Gemini 1.5 Pro · Orchestrator</div>
+          </div>
+          <div class="agent-status-badge active">
+            <span class="status-dot green"></span> Active
+          </div>
+        </div>
+        <div class="agent-task">
+          <div class="agent-task-label">Current Task</div>
+          <div class="agent-task-text">Orchestrating multi-agent response to Koramangala flood — coordinating 4 sub-agents in parallel for optimal resource deployment and community notification.</div>
+        </div>
+        <div class="agent-conf-row">
+          <span class="agent-conf-label">Decision Confidence</span>
+          <div class="agent-conf-bar"><div class="agent-conf-fill" style="width:96%"></div></div>
+          <span class="agent-conf-pct">96%</span>
+        </div>
+        <div class="agent-reasoning">
+          <div class="reasoning-label"><span class="material-icons-round">psychology</span>Reasoning Chain</div>
+          <div class="reasoning-steps">
+            <div class="reasoning-step done"><span class="material-icons-round">check_circle</span>Incident classified as Critical Flood</div>
+            <div class="reasoning-step done"><span class="material-icons-round">check_circle</span>Resource availability assessed</div>
+            <div class="reasoning-step active-step"><span class="material-icons-round">pending</span>Dispatching to sub-agents…</div>
+            <div class="reasoning-step pending"><span class="material-icons-round">radio_button_unchecked</span>Awaiting confirmation from field</div>
+          </div>
+        </div>
+        <div class="agent-connections">
+          <div class="conn-label">Connected Agents</div>
+          <div class="conn-chips">
+            <span class="conn-chip">Incident</span>
+            <span class="conn-chip">Planning</span>
+            <span class="conn-chip">Resource</span>
+            <span class="conn-chip">Communication</span>
+            <span class="conn-chip">Analytics</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Incident Agent -->
+      <div class="agent-card" id="agent-incident">
+        <div class="agent-card-header">
+          <div class="agent-icon incident">
+            <span class="material-icons-round">warning</span>
+          </div>
+          <div class="agent-meta">
+            <div class="agent-name">Incident Agent</div>
+            <div class="agent-model">Gemini Vision Pro</div>
+          </div>
+          <div class="agent-status-badge processing">
+            <span class="status-dot orange"></span> Processing
+          </div>
+        </div>
+        <div class="agent-task">
+          <div class="agent-task-label">Current Task</div>
+          <div class="agent-task-text">Analyzing 3 incoming incident reports using multimodal vision. Cross-referencing with historical flood data from 2018–2023.</div>
+        </div>
+        <div class="agent-conf-row">
+          <span class="agent-conf-label">Confidence</span>
+          <div class="agent-conf-bar"><div class="agent-conf-fill" style="width:89%"></div></div>
+          <span class="agent-conf-pct">89%</span>
+        </div>
+        <div class="agent-reasoning mini">
+          <div class="reasoning-steps">
+            <div class="reasoning-step done"><span class="material-icons-round">check_circle</span>Image classification complete</div>
+            <div class="reasoning-step active-step"><span class="material-icons-round">pending</span>Cross-referencing sensor data</div>
+            <div class="reasoning-step pending"><span class="material-icons-round">radio_button_unchecked</span>Generate severity report</div>
+          </div>
+        </div>
+        <div class="agent-metrics">
+          <div class="agent-metric"><span>Reports today</span><strong>47</strong></div>
+          <div class="agent-metric"><span>Accuracy</span><strong>94.2%</strong></div>
+        </div>
+      </div>
+
+      <!-- Planning Agent -->
+      <div class="agent-card" id="agent-planning">
+        <div class="agent-card-header">
+          <div class="agent-icon planning">
+            <span class="material-icons-round">event_note</span>
+          </div>
+          <div class="agent-meta">
+            <div class="agent-name">Planning Agent</div>
+            <div class="agent-model">Gemini 1.5 Flash</div>
+          </div>
+          <div class="agent-status-badge active">
+            <span class="status-dot green"></span> Active
+          </div>
+        </div>
+        <div class="agent-task">
+          <div class="agent-task-label">Current Task</div>
+          <div class="agent-task-text">Generating optimal response plan for flood scenario. Scheduling resource deployment windows to minimize overlap and maximize coverage.</div>
+        </div>
+        <div class="agent-conf-row">
+          <span class="agent-conf-label">Confidence</span>
+          <div class="agent-conf-bar"><div class="agent-conf-fill" style="width:93%"></div></div>
+          <span class="agent-conf-pct">93%</span>
+        </div>
+        <div class="agent-reasoning mini">
+          <div class="reasoning-steps">
+            <div class="reasoning-step done"><span class="material-icons-round">check_circle</span>Response plan generated</div>
+            <div class="reasoning-step done"><span class="material-icons-round">check_circle</span>Timeline optimized</div>
+            <div class="reasoning-step active-step"><span class="material-icons-round">pending</span>Sending to Resource Agent</div>
+          </div>
+        </div>
+        <div class="agent-metrics">
+          <div class="agent-metric"><span>Plans today</span><strong>23</strong></div>
+          <div class="agent-metric"><span>Success rate</span><strong>96.5%</strong></div>
+        </div>
+      </div>
+
+      <!-- Resource Agent -->
+      <div class="agent-card" id="agent-resource">
+        <div class="agent-card-header">
+          <div class="agent-icon resource">
+            <span class="material-icons-round">inventory</span>
+          </div>
+          <div class="agent-meta">
+            <div class="agent-name">Resource Agent</div>
+            <div class="agent-model">Gemini 1.5 Flash</div>
+          </div>
+          <div class="agent-status-badge active">
+            <span class="status-dot green"></span> Active
+          </div>
+        </div>
+        <div class="agent-task">
+          <div class="agent-task-label">Current Task</div>
+          <div class="agent-task-text">Assigning 2 maintenance teams and 1 medical standby to Koramangala. Checking availability and ETA from nearest depots.</div>
+        </div>
+        <div class="agent-conf-row">
+          <span class="agent-conf-label">Confidence</span>
+          <div class="agent-conf-bar"><div class="agent-conf-fill" style="width:91%"></div></div>
+          <span class="agent-conf-pct">91%</span>
+        </div>
+        <div class="agent-reasoning mini">
+          <div class="reasoning-steps">
+            <div class="reasoning-step done"><span class="material-icons-round">check_circle</span>Resources identified</div>
+            <div class="reasoning-step active-step"><span class="material-icons-round">pending</span>Dispatching resources</div>
+            <div class="reasoning-step pending"><span class="material-icons-round">radio_button_unchecked</span>Track field confirmation</div>
+          </div>
+        </div>
+        <div class="agent-metrics">
+          <div class="agent-metric"><span>Dispatched</span><strong>47</strong></div>
+          <div class="agent-metric"><span>Efficiency</span><strong>+18%</strong></div>
+        </div>
+      </div>
+
+      <!-- Communication Agent -->
+      <div class="agent-card" id="agent-communication">
+        <div class="agent-card-header">
+          <div class="agent-icon communication">
+            <span class="material-icons-round">campaign</span>
+          </div>
+          <div class="agent-meta">
+            <div class="agent-name">Communication Agent</div>
+            <div class="agent-model">Gemini 1.5 Flash</div>
+          </div>
+          <div class="agent-status-badge idle">
+            <span class="status-dot blue"></span> Idle
+          </div>
+        </div>
+        <div class="agent-task">
+          <div class="agent-task-label">Last Task</div>
+          <div class="agent-task-text">Sent SMS alerts to 4,231 residents in Koramangala zone. Notified 2 schools and 2 hospitals. Published update to community app.</div>
+        </div>
+        <div class="agent-conf-row">
+          <span class="agent-conf-label">Confidence</span>
+          <div class="agent-conf-bar"><div class="agent-conf-fill" style="width:98%"></div></div>
+          <span class="agent-conf-pct">98%</span>
+        </div>
+        <div class="agent-reasoning mini">
+          <div class="reasoning-steps">
+            <div class="reasoning-step done"><span class="material-icons-round">check_circle</span>Alerts drafted and approved</div>
+            <div class="reasoning-step done"><span class="material-icons-round">check_circle</span>SMS broadcast to 4,231 residents</div>
+            <div class="reasoning-step done"><span class="material-icons-round">check_circle</span>App & social media updated</div>
+          </div>
+        </div>
+        <div class="agent-metrics">
+          <div class="agent-metric"><span>Alerts sent</span><strong>4.2K</strong></div>
+          <div class="agent-metric"><span>Open rate</span><strong>87%</strong></div>
+        </div>
+      </div>
+
+      <!-- Analytics Agent -->
+      <div class="agent-card" id="agent-analytics">
+        <div class="agent-card-header">
+          <div class="agent-icon analytics">
+            <span class="material-icons-round">analytics</span>
+          </div>
+          <div class="agent-meta">
+            <div class="agent-name">Analytics Agent</div>
+            <div class="agent-model">Gemini 1.5 Pro</div>
+          </div>
+          <div class="agent-status-badge processing">
+            <span class="status-dot orange"></span> Processing
+          </div>
+        </div>
+        <div class="agent-task">
+          <div class="agent-task-label">Current Task</div>
+          <div class="agent-task-text">Running predictive flood model on 30-day weather + sensor data. Generating 7-day risk forecast for North Bengaluru zone.</div>
+        </div>
+        <div class="agent-conf-row">
+          <span class="agent-conf-label">Confidence</span>
+          <div class="agent-conf-bar"><div class="agent-conf-fill" style="width:87%"></div></div>
+          <span class="agent-conf-pct">87%</span>
+        </div>
+        <div class="agent-reasoning mini">
+          <div class="reasoning-steps">
+            <div class="reasoning-step done"><span class="material-icons-round">check_circle</span>Historical data ingested</div>
+            <div class="reasoning-step active-step"><span class="material-icons-round">pending</span>Running prediction model</div>
+            <div class="reasoning-step pending"><span class="material-icons-round">radio_button_unchecked</span>Generate insight report</div>
+          </div>
+        </div>
+        <div class="agent-metrics">
+          <div class="agent-metric"><span>Models run</span><strong>18</strong></div>
+          <div class="agent-metric"><span>Predictions</span><strong>94.7%</strong></div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+</main>
+
+<!-- ═══════════ DISPATCH MODAL ═══════════ -->
+<div class="modal-overlay" id="dispatch-modal" style="display:none">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 class="modal-title">Confirm Dispatch</h2>
+      <button class="icon-btn" onclick="closeDispatchModal()"><span class="material-icons-round">close</span></button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-incident-summary">
+        <div class="modal-sev-badge"><span class="chip chip-red">Critical</span></div>
+        <div class="modal-incident-name">Stormwater Flooding – Koramangala 4th Block</div>
+        <div class="modal-incident-sub">AI Confidence: 96% · Gemini 1.5 Pro</div>
+      </div>
+      <div class="modal-resources">
+        <div class="modal-resource-item">
+          <label class="modal-checkbox">
+            <input type="checkbox" checked /> BBMP Drainage Maintenance Team 3
+          </label>
+          <span class="chip chip-green">Available · 1.2km away</span>
+        </div>
+        <div class="modal-resource-item">
+          <label class="modal-checkbox">
+            <input type="checkbox" checked /> Traffic Police – Koramangala Zone
+          </label>
+          <span class="chip chip-green">Available · 0.5km away</span>
+        </div>
+        <div class="modal-resource-item">
+          <label class="modal-checkbox">
+            <input type="checkbox" /> Medical Standby Team A
+          </label>
+          <span class="chip chip-orange">Deployed · 3.4km away</span>
+        </div>
+        <div class="modal-resource-item">
+          <label class="modal-checkbox">
+            <input type="checkbox" checked /> Volunteer Squad 3 (HSR Layout)
+          </label>
+          <span class="chip chip-green">Available · 2.1km away</span>
+        </div>
+      </div>
+      <div class="modal-note">
+        <span class="material-icons-round">auto_awesome</span>
+        AI estimates all teams will arrive within 14–18 minutes using the optimized route.
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-outlined" onclick="closeDispatchModal()">Cancel</button>
+      <button class="btn-primary" onclick="confirmDispatch()">
+        <span class="material-icons-round">send</span> Confirm Dispatch
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script src="app.js?v=3"></script>
+</body>
+</html>
